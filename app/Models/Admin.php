@@ -9,12 +9,13 @@ use Illuminate\Notifications\Notifiable;
 
 class Admin extends Authenticatable
 {
-   use HasApiTokens, Notifiable;
+    use HasApiTokens, Notifiable;
 
     protected $fillable = [
         'name',
         'email',
         'password',
+        'dashboard_order',
     ];
 
     protected $hidden = [
@@ -23,6 +24,6 @@ class Admin extends Authenticatable
     ];
 
     protected $casts = [
-    'dashboard_order' => 'array',
-];
+        'dashboard_order' => 'array', // Correctly handles JSON conversion
+    ];
 }

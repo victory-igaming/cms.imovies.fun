@@ -12,6 +12,12 @@ use App\Models\Admin;
 Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/advertisement', [AdvertisementApiController::class, 'index']);
+    Route::get('/blogs', [AdvertisementApiController::class, 'getBlogs']);
+    Route::get('/movie', [AdvertisementApiController::class, 'getMovies']);
+    Route::get('/movie/{id}', [AdvertisementApiController::class, 'getMoviesById']);
+
+    // Route to track ad performance
+    Route::post('/track-ad', [AdvertisementApiController::class, 'trackAdPlay']);
 
 });
 

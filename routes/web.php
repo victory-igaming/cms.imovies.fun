@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdvertisementController;
 use App\Http\Controllers\MovieblogController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\MovieController;
 
 
 Route::view('/', 'login'); 
@@ -16,7 +19,8 @@ Route::post('/logout', [AdminController::class, 'logout'])->name('admin.logout')
 Route::middleware('auth:admin')->group(function () {
 
     // Dashboard route
-    Route::view('/dashboard', 'pages.dashboard')->name('dashboard');   
+    //Route::view('/dashboard', 'pages.dashboard')->name('dashboard');  
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard'); 
 
     // Advertisement routes
     Route::resource('adds', AdvertisementController::class)->names([
@@ -28,6 +32,17 @@ Route::middleware('auth:admin')->group(function () {
         'update' => 'adds.update',
         'destroy' => 'adds.destroy',
         'report' => 'adds.report',
+    ]);
+
+    // Movie routes
+    Route::resource('movies', MovieController::class)->names([
+        'index' => 'movies.index',
+        'create' => 'movies.create',
+        'store' => 'movies.store',
+        'show' => 'movies.show',
+        'edit' => 'movies.edit',
+        'update' => 'movies.update',
+        'destroy' => 'movies.destroy',
     ]);
 
 
@@ -45,6 +60,8 @@ Route::middleware('auth:admin')->group(function () {
     // Report routes
     Route::get('/reports/advertisement', [AdvertisementController::class, 'reports'])->name('reports.advertisement');
     Route::get('/reports/movieblogs', [MovieBlogController::class, 'reports'])->name('reports.movieblogs');
+    Route::get('/reports/movies', [ReportController::class, 'movieReports'])->name('reports.movies');
+    Route::get('/reports/advertisement-monthly', [AdvertisementController::class, 'getMonthlyReport'])->name('reports.advertisement-monthly');
 
      // update profile route
     Route::get('/profile', [AdminController::class, 'editProfile'])->name('profile.edit');

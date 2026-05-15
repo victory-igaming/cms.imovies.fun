@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Movieblog;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+
+use App\Models\Movieblog;
+use App\Models\Movie;
 
 class MovieblogController extends Controller
 {
@@ -14,7 +17,15 @@ class MovieblogController extends Controller
     public function index()
     {
         $blogs = Movieblog::orderBy('created_at', 'desc')->paginate(10);
+
         return view('pages.movieblog.index', compact('blogs'));
+    }
+
+    public function show($id) {
+        // Eager load 'blogs' to prevent multiple database queries
+        $movie = Movie::with('blogs')->findOrFail($id);
+        
+        return view('pages.movies.show', compact('movie'));
     }
 
     /**
@@ -22,7 +33,8 @@ class MovieblogController extends Controller
      */
     public function create()
     {
-        return view('pages.movieblog.create');
+         $movies = Movie::all();
+        return view('pages.movieblog.create', compact('movies'));
     }
 
     /**
@@ -31,6 +43,8 @@ class MovieblogController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'movie_id'     => 'required|exists:movies,id',
+            'tmdb_id'      => 'nullable|string',
             'title'        => 'required|string|max:255',
             'content'      => 'required',
             'category'     => 'nullable|string',
@@ -49,7 +63,7 @@ class MovieblogController extends Controller
 
         Movieblog::create($validated);
 
-        return redirect()->route('movieblog.index')->with('success', 'Blog post created successfully!');
+        return redirect()->route('movieblogs.index')->with('success', 'Blog post created successfully!');
     }
 
     /**
@@ -58,7 +72,9 @@ class MovieblogController extends Controller
     public function edit($id)
     {
         $blog = Movieblog::findOrFail($id);
-        return view('pages.movieblog.edit', compact('blog'));
+        $movies = Movie::all();
+
+        return view('pages.movieblog.edit', compact('blog', 'movies'));
     }
 
     /**
@@ -69,6 +85,8 @@ class MovieblogController extends Controller
         $blog = Movieblog::findOrFail($id);
 
         $validated = $request->validate([
+            'movie_id'     => 'required|exists:movies,id',
+            'tmdb_id'      => 'nullable|string',
             'title'        => 'required|string|max:255',
             'content'      => 'required',
             'category'     => 'nullable|string',
@@ -91,7 +109,7 @@ class MovieblogController extends Controller
 
         $blog->update($validated);
 
-        return redirect()->route('movieblog.index')->with('success', 'Blog post updated successfully!');
+        return redirect()->route('movieblogs.index')->with('success', 'Blog post updated successfully!');
     }
 
     /**

@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Movie;
 
 class Movieblog extends Model
 {
     use HasFactory;
+
+    protected $table = 'movieblogs';
 
     /**
      * The attributes that are mass assignable.
@@ -15,6 +18,8 @@ class Movieblog extends Model
      * @var array<int, string>
      */
     protected $fillable = [
+        'movie_id',
+        'tmdb_id',   
         'title',
         'category',
         'content',
@@ -36,4 +41,11 @@ class Movieblog extends Model
         'status' => 'integer',
         'release_date' => 'date',
     ];
+
+
+    public function movie() {
+        return $this->belongsTo(Movie::class);
+    }
+
+
 }

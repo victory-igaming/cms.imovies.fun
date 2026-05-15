@@ -19,7 +19,7 @@
                     <div class="card card-primary card-outline mb-4">
                         <div class="card-header"><div class="card-title">Fill Advertisement Details</div></div>
 
-                        <form action="{{ route('adds.store') }}" method="POST">
+                        <form action="{{ route('adds.store') }}" method="POST" enctype="multipart/form-data">
                             @csrf
                             <div class="card-body">
                                 <div class="row">
@@ -44,10 +44,11 @@
 
                                 <div class="row">
                                     <!-- Video URL -->
-                                    <div class="col-md-8 mb-3">
-                                        <label class="form-label">Video URL</label>
-                                        <input type="text" name="videoUrl" class="form-control" placeholder="https://...">
-                                    </div>
+                                   <div class="col-md-8 mb-3">
+                                    <label class="form-label">Upload Advertisement Video</label>
+                                    <input type="file" name="video_file" class="form-control" accept="video/*">
+                                    <div class="form-text">Supported formats: MP4, MOV, AVI (Max 50MB)</div>
+                                </div>
                                     <!-- Duration -->
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label">Duration</label>

@@ -20,7 +20,7 @@
                         <div class="card-header"><div class="card-title">Update Details for: {{ $add->title }}</div></div>
 
                         <!-- 1. Change route to update and pass the ID -->
-                        <form action="{{ route('adds.update', $add->id) }}" method="POST">
+                        <form action="{{ route('adds.update', $add->id) }}" method="POST" enctype="multipart/form-data">
                             @csrf
                             <!-- 2. Add the PUT method for Laravel spoofing -->
                             @method('PUT')

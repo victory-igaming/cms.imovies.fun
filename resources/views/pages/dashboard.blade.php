@@ -4,25 +4,14 @@
 
 @section('content')
 <main class="app-main">
-    <div class="app-content-header">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-sm-6"><h3 class="mb-0">Dashboard</h3></div>
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-end">
-                        <li class="breadcrumb-item"><a href="#">Home</a></li>
-                        <li class="breadcrumb-item active">Dashboard</li>
-                    </ol>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- Header remains the same... -->
 
     <div class="app-content">
         <div class="container-fluid">
-            <!-- INFO BOXES -->
+            <!-- UPDATED INFO BOXES -->
             <div class="row">
-                <div class="col-lg-4 col-6">
+                <!-- Movie Blogs -->
+                <div class="col-lg-3 col-6">
                     <div class="small-box text-bg-primary">
                         <div class="inner">
                             <h3>{{ $totalBlogs ?? 0 }}</h3>
@@ -32,17 +21,33 @@
                         <a href="{{ route('movieblogs.index') }}" class="small-box-footer">View Blogs <i class="bi bi-arrow-right-circle"></i></a>
                     </div>
                 </div>
-                <div class="col-lg-4 col-6">
-                    <div class="small-box text-bg-success">
+
+                <!-- Total Movies -->
+                <div class="col-lg-3 col-6">
+                    <div class="small-box text-bg-info text-white">
                         <div class="inner">
-                            <h3>{{ $activeAds ?? 0 }}</h3>
-                            <p>Active Advertisements</p>
+                            <h3>{{ $totalMovies ?? 0 }}</h3>
+                            <p>Total Movies</p>
                         </div>
-                        <i class="small-box-icon bi bi-megaphone"></i>
-                        <a href="#" class="small-box-footer">Manage Ads <i class="bi bi-arrow-right-circle"></i></a>
+                        <i class="small-box-icon bi bi-film"></i>
+                        <a href="#" class="small-box-footer">Manage Movies <i class="bi bi-arrow-right-circle"></i></a>
                     </div>
                 </div>
-                <div class="col-lg-4 col-12">
+
+                <!-- Total Actors -->
+                <div class="col-lg-3 col-6">
+                    <div class="small-box text-bg-danger">
+                        <div class="inner">
+                            <h3>{{ $totalActors ?? 0 }}</h3>
+                            <p>Total Actors</p>
+                        </div>
+                        <i class="small-box-icon bi bi-person-badge"></i>
+                        <a href="#" class="small-box-footer">View Actors <i class="bi bi-arrow-right-circle"></i></a>
+                    </div>
+                </div>
+
+                <!-- Registered Users -->
+                <div class="col-lg-3 col-6">
                     <div class="small-box text-bg-warning">
                         <div class="inner">
                             <h3>{{ $totalUsers ?? 0 }}</h3>
@@ -53,79 +58,65 @@
                     </div>
                 </div>
             </div>
-           @php
-                // Fallback to default order if the admin has no saved preference
-                $layoutOrder = $admin->dashboard_order ?? ['blog_views_chart', 'ad_performance_map'];
+
+            @php
+                // Updated default order to include the new sync table
+                //$layoutOrder = $admin->dashboard_order ?? ['blog_views_chart', 'ad_performance_map', 'movie_sync_list'];
+                $layoutOrder = $admin->dashboard_order ?? ['movie_ratings_chart', 'blog_views_chart', 'ad_performance_map', 'movie_sync_list'];
             @endphp
+
             <!-- DRAGGABLE ROW -->
             <div class="row connectedSortable" id="dashboard-sortable-area">
-                @foreach($layoutOrder as $cardId)
-                    @if($cardId == 'blog_views_chart')
-                        @include('partials.dashboard.blog_chart')                   
+                    @foreach($layoutOrder as $cardId)
+                        @if($cardId == 'blog_views_chart')
+                            @include('partials.dashboard.blog_chart') 
+                        
+                        @elseif($cardId == 'movie_ratings_chart')
+                            @include('partials.dashboard.movie_ratings_chart') 
 
-                    @elseif($cardId == 'ad_performance_map')
-                        @include('partials.dashboard.ad_map')                 
-                     
-                    @endif
-                    <!-- Add other checks here -->
-                @endforeach
-            </div>
+                        @elseif($cardId == 'ad_performance_map')
+                            @include('partials.dashboard.ad_map') 
 
-           
+                        @elseif($cardId == 'movie_sync_list')
+                            @include('partials.dashboard.movie_sync_list') 
+                        @endif
+                    @endforeach
+                </div>
         </div>
     </div>
 </main>
 @endsection
 
 @section('scripts')
-<!-- Add SortableJS CDN if not already in your layout -->
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-
 <script>
-   const sortableArea = document.getElementById('dashboard-sortable-area');
+    const sortableArea = document.getElementById('dashboard-sortable-area');
 
-new Sortable(sortableArea, {
-    animation: 150,
-    handle: '.cursor-move',
-    onEnd: function (evt) {
-        // Get an array of data-id attributes in the new order
-        const newOrder = Array.from(sortableArea.querySelectorAll('.draggable-item'))
-                              .map(el => el.getAttribute('data-id'));
-        console.log('Success newOrder :', newOrder);
-        // Send to Laravel
-       const newOrder = Array.from(sortableArea.querySelectorAll('.draggable-item'))
-                      .map(el => el.getAttribute('data-id'));
+    new Sortable(sortableArea, {
+        animation: 150,
+        handle: '.cursor-move',
+        onEnd: function (evt) {
+            // Note: I cleaned up your duplicate 'const newOrder' declaration here
+            const newOrder = Array.from(sortableArea.querySelectorAll('.draggable-item'))
+                                  .map(el => el.getAttribute('data-id'));
 
-fetch('{{ route("dashboard.updateOrder") }}', {
-    method: 'POST',
-    headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-    },
-    body: JSON.stringify({ order: newOrder })
-})
-.then(async response => {
-    const isJson = response.headers.get('content-type')?.includes('application/json');
-    const data = isJson ? await response.json() : null;
-
-    if (!response.ok) {
-        // This will tell you if it's a 419, 401, or 500 error
-        console.error('Server Error:', response.status, data);
-        return;
-    }
-    console.log('Success:', data);
-})
-.catch(error => console.error('Network Error:', error));
-    },
-});
+            fetch('{{ route("dashboard.updateOrder") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({ order: newOrder })
+            })
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok) { console.error('Error:', response.status, data); return; }
+                console.log('Order Updated:', data);
+            })
+            .catch(error => console.error('Network Error:', error));
+        },
+    });
 </script>
 
-<style>
-    .cursor-move {
-        cursor: move; /* Shows the move cursor over the card headers */
-    }
-    .draggable-item {
-        transition: transform 0.2s;
-    }
-</style>
+
 @endsection

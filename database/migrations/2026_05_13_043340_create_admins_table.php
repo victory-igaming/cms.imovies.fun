@@ -20,6 +20,8 @@ return new class extends Migration
             $table->string('role')->default('admin');
             $table->integer('status')->default(1);
             $table->timestamps();
+
+            
         });
     }
 
@@ -29,5 +31,9 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('admins');
+
+        Schema::table('admins', function (Blueprint $table) {
+            $table->dropColumn('dashboard_order');
+        });
     }
 };

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Advertisement;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use App\Models\AdStat;
 
 class AdvertisementController extends Controller
 {
@@ -36,12 +38,20 @@ class AdvertisementController extends Controller
             'title'         => 'required|string|max:255',
             'category'      => 'required|integer',
             'description'   => 'nullable|string',
-            'videoUrl'      => 'nullable|url',
+            'video_file'    => 'required|mimes:mp4,mov,ogg,qt|max:51200', // 50MB Max
             'duration'      => 'nullable|string',
             'status'        => 'required|integer',
             'display_order' => 'nullable|integer',
             'trackinfo'     => 'nullable|string',
         ]);
+
+        // 1. Handle File Upload
+        if ($request->hasFile('video_file')) {
+            // This stores the file in storage/app/public/adds
+            $path = $request->file('video_file')->store('adds', 'public');
+            // Add the path to the data array for the database
+            $validated['videoUrl'] = $path;
+        }
 
         Advertisement::create($validated);
 
@@ -76,11 +86,24 @@ class AdvertisementController extends Controller
         'title'         => 'required|string|max:255',
         'category'      => 'required|integer',
         'description'   => 'nullable|string',
-        'videoUrl'      => 'nullable|string',
+        'video_file'    => 'nullable|mimes:mp4,mov,ogg,qt|max:51200',
         'duration'      => 'nullable|string',
         'status'        => 'required|integer',
         'display_order' => 'nullable|integer',
     ]);
+
+
+    // Handle File Update
+        if ($request->hasFile('video_file')) {
+            // Delete the OLD video file to save space
+            if ($add->videoUrl) {
+                Storage::disk('public')->delete($add->videoUrl);
+            }
+            
+            // Store the NEW video
+            $path = $request->file('video_file')->store('adds', 'public');
+            $validated['videoUrl'] = $path;
+        }
 
     $add->update($validated);
 
@@ -94,6 +117,11 @@ class AdvertisementController extends Controller
     {
         // 1. Find the advertisement by ID
         $add = Advertisement::findOrFail($id);
+
+        // Delete the video file from the physical folder before deleting record
+        if ($add->videoUrl) {
+            Storage::disk('public')->delete($add->videoUrl);
+        }
 
         // 2. Delete the record
         $add->delete();
@@ -114,6 +142,48 @@ class AdvertisementController extends Controller
                         ->get();
 
         return view('pages.reports.advertisement', compact('advertisements', 'chartData'));
+    }
+
+
+    public function getMonthlyReportOlds() {
+        $report = AdStat::with('advertisement')
+            ->selectRaw('advertisement_id, COUNT(*) as total_plays, SUM(duration_watched) as total_seconds')
+            ->whereMonth('played_at', now()->month)
+            ->groupBy('advertisement_id')
+            ->get();
+
+        return view('pages.reports.ads', compact('report'));
+    }
+
+
+    public function getMonthlyReport() {
+        // 1. Get stats grouped by ad for the current month
+        $report = AdStat::with('advertisement')
+            ->selectRaw('advertisement_id, COUNT(*) as total_plays, SUM(duration_watched) as total_seconds')
+            ->whereMonth('played_at', now()->month)
+            ->whereYear('played_at', now()->year) // Highly recommended to avoid mixing years
+            ->groupBy('advertisement_id')
+            ->get();
+
+        // 2. Map data specifically for the charts so Chart.js can read clean labels
+        $chartData = $report->map(function ($stat) {
+            return [
+                'title' => $stat->advertisement->title ?? 'Deleted Ad (ID: ' . $stat->advertisement_id . ')',
+                'total_plays' => $stat->total_plays,
+                'total_seconds' => $stat->total_seconds,
+            ];
+        });
+
+        // 3. New: Movie-wise Advertisement performance
+        $movieReport = AdStat::with(['movie', 'advertisement'])
+            ->select('movie_id', 'advertisement_id', 
+                    \DB::raw('count(*) as total_plays'), 
+                    \DB::raw('sum(duration_watched) as total_seconds'))
+            ->groupBy('movie_id', 'advertisement_id')
+            ->orderBy('total_plays', 'desc')
+            ->get();
+
+        return view('pages.reports.ads', compact('report', 'chartData', 'movieReport'));
     }
 
 

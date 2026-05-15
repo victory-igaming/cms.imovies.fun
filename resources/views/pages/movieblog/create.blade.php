@@ -24,6 +24,26 @@
                             @csrf
                             <div class="card-body">
                                 <div class="row">
+
+                                      <!-- Select Movie -->
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Related Movie</label>
+                                        <select name="movie_id" class="form-select" required>
+                                            <option value="">-- Select Movie --</option>
+                                            @foreach($movies as $movie)
+                                                <option value="{{ $movie->id }}">{{ $movie->title }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
+                                     <!-- TMDB ID -->
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">TMDB ID (Reference)</label>
+                                        <input type="text" name="tmdb_id" class="form-control" 
+                                            value="{{ isset($blog) ? $blog->tmdb_id : old('tmdb_id') }}" 
+                                            placeholder="e.g. 622">
+                                    </div>
+
                                     <!-- Title -->
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Blog Title</label>

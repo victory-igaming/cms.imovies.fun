@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('movieblogs', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('movie_id')->constrained()->onDelete('cascade');
+            $table->string('tmdb_id')->nullable();
             $table->string('title');
             $table->text('category')->nullable();
             $table->text('content');          
@@ -24,6 +26,8 @@ return new class extends Migration
             $table->string('author')->nullable();
             $table->integer('status')->default(1); // 1 for active, 0 for inactive
             $table->timestamps();
+            
+            
         });
     }
 
