@@ -7,6 +7,9 @@ use App\Http\Controllers\MovieblogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\MovieController;
+use App\Http\Controllers\ActorController;
+
+use App\Http\Controllers\MovieUpdateController;
 
 
 Route::view('/', 'login'); 
@@ -20,7 +23,8 @@ Route::middleware('auth:admin')->group(function () {
 
     // Dashboard route
     //Route::view('/dashboard', 'pages.dashboard')->name('dashboard');  
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard'); 
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    
 
     // Advertisement routes
     Route::resource('adds', AdvertisementController::class)->names([
@@ -43,6 +47,17 @@ Route::middleware('auth:admin')->group(function () {
         'edit' => 'movies.edit',
         'update' => 'movies.update',
         'destroy' => 'movies.destroy',
+    ]);
+
+    // Actor routes
+    Route::resource('actors', ActorController::class)->names([
+        'index' => 'actors.index',
+        'create' => 'actors.create',
+        'store' => 'actors.store',
+        'show' => 'actors.show',
+        'edit' => 'actors.edit',
+        'update' => 'actors.update',
+        'destroy' => 'actors.destroy',
     ]);
 
 
@@ -71,6 +86,14 @@ Route::middleware('auth:admin')->group(function () {
 
     // Dashboard order update route
     Route::post('/update-dashboard-order', [DashboardController::class, 'updateOrder'])->name('dashboard.updateOrder');
+
+    // Tokens routes
+    Route::get('/settings/accesstokens', [AdminController::class, 'PersonalAccessTokens'])->name('settings.accesstokens'); 
+    Route::delete('/settings/tokensdestroy/{id}', [AdminController::class, 'PersonalDestroyTokens'])->name('settings.tokensdestroy');
+
+
+    Route::get('/settings/movies-update', [MovieUpdateController::class, 'index'])->name('settings.moviesupdate');
+    Route::post('/settings/movies-update/run', [MovieUpdateController::class, 'run'])->name('settings.moviesupdate.run');
 
 
 });

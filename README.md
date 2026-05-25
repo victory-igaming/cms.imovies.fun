@@ -1,97 +1,394 @@
-iMovies Control Panel
-A Laravel-based Media Management System that synchronizes real-time movie data, cast information, and streaming links from the TMDB (The Movie Database) API.
+# 🎬 iMovies Control Panel
 
-🚀 Features
-TMDB Deep Sync: Automatically fetches movie details, trailers, and full cast lists via a custom Artisan command.
+A powerful Laravel-based media management system that automatically synchronizes movies, cast data, trailers, and streaming links using the TMDB API.
 
-Dynamic Dashboard: A SortableJS-powered dashboard with real-time statistics for movies, actors, and blog posts.
+---
 
-Automated Streaming Links: Generates vidlink.pro streaming URLs automatically for every synced movie.
+# 🚀 Features
 
-Many-to-Many Relationships: Robust data structure linking movies and actors with pivot data (character names and cast order).
+## 🎥 TMDB Deep Synchronization
 
-Ad Management: Integrated system for managing advertisements and tracking performance.
+Automatically fetch and synchronize:
 
-🛠 Tech Stack
-Framework: Laravel 11.x
+- Movie metadata
+- Posters & backdrops
+- Genres
+- Ratings & popularity
+- Release dates
+- Trailers & videos
+- Full cast lists
+- Actor profile images
 
-Database: MySQL
+Using custom Laravel Artisan commands.
 
-Frontend: Bootstrap 5, SortableJS, AdminLTE (Dashboard Template)
+---
 
-API: TMDB API v3
+## 👥 Advanced Actor Relationships
 
-📦 Installation
-01. Clone the repository:
-  ```
+Implements a robust Many-to-Many Relationship structure between movies and actors.
+
+### Includes:
+- Character names
+- Cast billing order
+- Actor reuse across movies
+- Efficient pivot table architecture
+
+---
+
+## 🔗 Automated Streaming Links
+
+Automatically generates streaming URLs using:
+
+```txt
+https://vidlink.pro/movie/{tmdb_id}
+```
+
+---
+
+## 📊 Dynamic Admin Dashboard
+
+Interactive admin dashboard powered by:
+
+- AdminLTE
+- Bootstrap 5
+- SortableJS
+
+### Dashboard Widgets
+
+- Movie Statistics
+- Actor Analytics
+- Blog Performance
+- Ad Revenue Tracking
+- Recent Sync Logs
+- Trending Movies
+- Relationship Tables
+
+---
+
+## 📰 Blog & Content Management
+
+Integrated blog management system for:
+
+- Movie news
+- Reviews
+- SEO articles
+- Featured content
+- Homepage banners
+
+---
+
+## 📢 Advertisement Management
+
+Manage advertisements directly from the admin panel.
+
+### Features:
+- Banner ads
+- Popup ads
+- Sidebar ads
+- Impression tracking
+- Click analytics
+- Revenue monitoring
+
+---
+
+# 🛠 Tech Stack
+
+| Category | Technology |
+|---|---|
+| Framework | Laravel 11.x |
+| Language | PHP 8.2+ |
+| Database | MySQL |
+| Frontend | Bootstrap 5 |
+| Dashboard | AdminLTE |
+| Drag & Drop | SortableJS |
+| API | TMDB API v3 |
+
+---
+
+# 📦 Installation Guide
+
+## 1️⃣ Clone Repository
+
+```bash
 git clone https://github.com/yourusername/imovies-cms.git
+
 cd imovies-cms
-  ```
+```
 
-02. Install dependencies:
+---
+
+## 2️⃣ Install Dependencies
+
+### PHP Dependencies
+
+```bash
 composer install
-    npm install && npm run dev
-    ```
+```
 
-3.  **Environment Setup:**
-    
+### Node Dependencies
+
 ```bash
-    cp .env.example .env
-    php artisan key:generate
-    ```
+npm install
+npm run dev
+```
 
-4.  **Configure TMDB API:**
-    Add your TMDB API key to the `.env` file:
-    
+---
+
+## 3️⃣ Environment Setup
+
+```bash
+cp .env.example .env
+
+php artisan key:generate
+```
+
+---
+
+## 4️⃣ Configure Database
+
+Update your `.env` file:
+
 ```env
-    TMDB_TOKEN=your_api_key_here
-    ```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=imovies
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-5.  **Database Migration:**
-    
+---
+
+## 5️⃣ Configure TMDB API
+
+Add your TMDB API token:
+
+```env
+TMDB_TOKEN=your_tmdb_api_token
+```
+
+TMDB API:
+https://www.themoviedb.org/settings/api
+
+---
+
+## 6️⃣ Run Database Migration
+
 ```bash
-    php artisan migrate
-    ```
+php artisan migrate
+```
 
-6.  **create a symbolic link from source directory storage/app/public to target directory public/storage:**
+Optional:
+
+```bash
+php artisan db:seed
+```
+
+---
+
+## 7️⃣ Create Storage Link
+
+```bash
 php artisan storage:link
+```
 
 ---
 
-## 🎬 Commands
+## 8️⃣ Start Development Server
 
-The project includes a flexible syncing command to keep your database updated.
+```bash
+php artisan serve
+```
 
-| Command | Description |
-| :--- | :--- |
-| `php artisan movies:sync popular` | Syncs current top 20 popular movies (Default). |
-| `php artisan movies:sync day` | Syncs trending movies for the last 24 hours. |
-| `php artisan movies:sync week` | Syncs trending movies for the current week. |
-| `php artisan movies:sync popular` | Syncs current top 20 popular movies (Default). |
+Visit:
 
----
-
-## 🏗 Database Schema
-
-The project utilizes a relational structure to minimize data duplication:
-
-*   **Movies:** Stores metadata like `tmdb_id`, `vote_average`, and generated `video_url`.
-*   **Actors:** Stores unique performer profiles to be reused across multiple movies.
-*   **Actor_Movie (Pivot):** Connects actors to movies with specific metadata:
-    *   `character_name`: The role played in that specific movie.
-    *   `order`: The billing order (e.g., Lead actor = 0).
+```txt
+http://127.0.0.1:8000
+```
 
 ---
 
-## 📈 Dashboard Layout
+# 🎬 Available Artisan Commands
 
-The dashboard is fully customizable. Admins can drag and drop cards to rearrange:
-1.  **Movie Blog Views** (Chart)
-2.  **Ad Performance** (Map)
-3.  **Recent Movie-Actor Links** (Relationship Table)
+## Sync Popular Movies
+
+```bash
+php artisan movies:sync popular
+```
 
 ---
 
-## 📝 License
+## Sync Trending Today
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+```bash
+php artisan movies:sync day
+```
+
+---
+
+## Sync Trending Weekly
+
+```bash
+php artisan movies:sync week
+```
+
+---
+
+## Sync Upcoming Movies
+
+```bash
+php artisan movies:sync upcoming
+```
+
+---
+
+## Sync Top Rated Movies
+
+```bash
+php artisan movies:sync top
+```
+
+---
+
+# 🏗 Database Structure
+
+## Movies Table
+
+Stores:
+
+- TMDB IDs
+- Titles
+- Posters
+- Backdrops
+- Ratings
+- Genres
+- Runtime
+- Video URLs
+
+---
+
+## Actors Table
+
+Stores:
+
+- Actor names
+- Profile images
+- TMDB IDs
+- Biographies
+
+---
+
+## actor_movie Pivot Table
+
+| Column | Description |
+|---|---|
+| actor_id | Related actor |
+| movie_id | Related movie |
+| character_name | Character played |
+| order | Billing order |
+
+---
+
+# 📈 Dashboard Features
+
+## Widgets Included
+
+### 🎬 Movie Statistics
+- Total movies
+- Trending movies
+- Average ratings
+
+### 👥 Actor Analytics
+- Most featured actors
+- Cast appearances
+
+### 📢 Advertisement Reports
+- Click tracking
+- Revenue reports
+
+### 📰 Blog Analytics
+- Most viewed posts
+- Traffic summaries
+
+### 🔄 Recent Synchronizations
+- Latest imported movies
+- Sync logs
+
+---
+
+# 📂 Storage Structure
+
+```txt
+storage/app/public/
+├── movies/
+├── actors/
+├── banners/
+```
+
+---
+
+# 🔒 Security Recommendations
+
+- Use HTTPS
+- Hide API keys
+- Enable rate limiting
+- Use Laravel validation
+- Protect admin routes with middleware
+- Use queued jobs for heavy syncing
+
+---
+
+# 🚀 Future Improvements
+
+Planned features:
+
+- TV Show synchronization
+- Multi-language support
+- Watchlist system
+- User accounts
+- Subscription system
+- AI-generated movie summaries
+- Advanced SEO tools
+- Trailer auto-import
+- Streaming server management
+
+---
+
+# 🤝 Contributing
+
+Contributions are welcome.
+
+## Steps
+
+1. Fork repository
+2. Create feature branch
+3. Commit changes
+4. Push branch
+5. Open Pull Request
+
+---
+
+# 📝 License
+
+This project is licensed under the MIT License.
+
+---
+
+# ❤️ Credits
+
+- Laravel Framework
+- TMDB API
+- Bootstrap
+- AdminLTE
+- SortableJS
+
+---
+
+# ⭐ Support The Project
+
+If you like this project:
+
+- ⭐ Star the repository
+- 🍴 Fork the project
+- 🛠 Contribute improvements
+- 📢 Share with others

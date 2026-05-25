@@ -117,8 +117,12 @@
                                     @forelse($movieReport as $mStat)
                                     <tr>
                                         <td>
-                                            <strong>{{ $mStat->movie->title ?? 'Unknown Movie' }}</strong>
-                                            <small class="text-muted d-block">ID: {{ $mStat->movie_id }}</small>
+                                            @if(!empty($mStat->movie_title))
+                                                <strong>{{ $mStat->movie_title }}</strong>
+                                            @else
+                                                <strong class="text-danger">Unsynced Movie (TMDB)</strong>
+                                            @endif
+                                            <small class="text-muted d-block">TMDB ID:{{ $mStat->tmdb_id }}</small>
                                         </td>
                                         <td>{{ $mStat->advertisement->title ?? 'N/A' }}</td>
                                         <td class="text-center">

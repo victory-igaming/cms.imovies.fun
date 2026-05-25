@@ -12,7 +12,7 @@
                 </div>
                 <div class="col-sm-6 text-end">
                     <a href="{{ route('movies.create') }}" class="btn btn-primary btn-sm">
-                        <i class="bi bi-plus-lg"></i> Add New Movie
+                        <i class="bi bi-plus-lg"></i> Movie List
                     </a>
                 </div>
             </div>

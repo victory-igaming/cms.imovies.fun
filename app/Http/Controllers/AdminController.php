@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
+use Laravel\Sanctum\PersonalAccessToken;
+
 class AdminController extends Controller
 {
     
@@ -86,5 +88,31 @@ class AdminController extends Controller
         $user->save();
 
         return back()->with('success', 'Profile updated successfully!');
+    }
+
+
+    public function PersonalAccessTokens()
+    {
+        
+        // Retrieve paginated personal access tokens from the Sanctum core model
+        $tokens = PersonalAccessToken::orderBy('created_at', 'desc')->paginate(15);
+    
+        return view('pages.settings.accesstokens', compact('tokens'));
+        
+    }
+
+   
+
+    public function PersonalDestroyTokens($id)
+    {
+        // Find the token by the ID passed through the route parameter
+        $token = PersonalAccessToken::findOrFail($id);
+
+        // Revoke the token
+        $token->delete();
+
+        // Redirect back to the index page with a success flash message
+        return redirect()->route('settings.accesstokens')
+                        ->with('danger', 'API Access Token has been successfully revoked!');
     }
 }

@@ -195,6 +195,7 @@ public function trackAdPlay(Request $request) {
         'duration' => 'required|integer',
         'movie_id' => 'required|integer',
         'tmdb_id'  => 'nullable|integer',
+        'viewer_id' => 'required|string', // or 'nullable|integer'
     ]);
 
     $movie = Movie::find($validated['tmdb_id']);
@@ -203,7 +204,7 @@ public function trackAdPlay(Request $request) {
         'advertisement_id' => $validated['ad_id'],
         'movie_id'         => $movie ? $movie->id : 0,
         'tmdb_id'          => $validated['tmdb_id'] ?? 0,
-        'viewer_id'        => $request->ip(), // Laravel handles the IP detection
+        'viewer_id'        => $validated['viewer_id'],
         'played_at'        => now(),
         'duration_watched' => $validated['duration'],
     ]);

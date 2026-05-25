@@ -63,17 +63,29 @@
                    
                 </ul>
               </li>
-              
-             <li class="nav-item {{ request()->routeIs('movies.*') ? 'menu-open' : '' }}">
-              <a href="#" class="nav-link {{ request()->routeIs('movies.*') ? 'active' : '' }}">
-                <i class="nav-icon bi bi-camera-reels"></i>
-                <p>
-                  Movies
-                  <i class="nav-arrow bi bi-chevron-right"></i>
-                </p>
-              </a>
-              <ul class="nav nav-treeview">
-                <li class="nav-item">
+
+              <li class="nav-item {{ request()->routeIs('movies.*') ? 'menu-open' : '' }}">
+                <a href="#" class="nav-link {{ request()->routeIs('movies.*') ? 'active' : '' }}">
+                  <i class="nav-icon bi  bi-camera-reels"></i>
+                  <i class="nav-icon bi  bi-person-raised-hand"></i>
+                  <p>
+                    Movies Settings
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a>
+
+                <ul class="nav nav-treeview">
+                  
+                  <li class="nav-item {{ request()->routeIs('movies.*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->routeIs('movies.*') ? 'active' : '' }}">
+                      <i class="nav-icon bi  bi-camera-reels"></i>
+                      <p>
+                        Movies
+                        <i class="nav-arrow bi bi-chevron-right"></i>
+                      </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                      <li class="nav-item">
                   <!-- Highlight if on the 'create' page -->
                   <a href="{{ route('movies.create') }}" 
                     class="nav-link {{ request()->routeIs('movies.create') ? 'active' : '' }}">
@@ -90,8 +102,47 @@
                     <p>Movie List</p>
                   </a>
                 </li>
-              </ul>
-            </li>
+
+                    </ul>
+                  </li>
+
+
+                   <li class="nav-item">
+                    <a href="#" class="nav-link">
+                      <i class="nav-icon bi  bi-person-raised-hand"></i>
+                      <p>
+                        Actors
+                        <i class="nav-arrow bi bi-chevron-right"></i>
+                      </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                      <li class="nav-item">
+                  <!-- Highlight if on the 'create' page -->
+                  <a href="{{ route('actors.create') }}" 
+                    class="nav-link {{ request()->routeIs('actors.create') ? 'active' : '' }}">
+                    <i class="nav-icon bi bi-circle"></i>
+                    <p>New Actor</p>
+                  </a>
+                </li>
+
+                <li class="nav-item">
+                  <!-- Highlight if on 'index' or 'edit' page -->
+                  <a href="{{ route('actors.index') }}" 
+                    class="nav-link {{ request()->routeIs('actors.index') || request()->routeIs('actors.edit') ? 'active' : '' }}">
+                    <i class="nav-icon bi bi-circle"></i>
+                    <p>Actor List</p>
+                  </a>
+                </li>
+
+                    </ul>
+                  </li>
+
+
+                  
+                </ul>
+              </li>
+              
+            
 
 
              <li class="nav-item {{ request()->routeIs('movieblogs.*') ? 'menu-open' : '' }}">
@@ -156,9 +207,28 @@
                   <i class="nav-icon bi bi-person-vcard-fill"></i>
                   <p>Movie Blog</p>
                 </a>
-              </li>              
-
+              </li> 
               
+              
+              <li class="nav-header">Settings</li>
+
+              <li class="nav-item">
+                <a href="{{ route('settings.accesstokens') }}" class="nav-link {{ request()->routeIs('settings.personal-access-tokens') ? 'active' : '' }}">
+                  <i class="nav-icon bi bi-key-fill"></i>
+                  <p>Personal Access Tokens</p>
+                </a>
+              </li>
+
+
+              <li class="nav-item">
+                <a href="{{ route('settings.moviesupdate') }}"
+                  class="nav-link {{ request()->routeIs('settings.moviesupdate') ? 'active' : '' }}">
+                    <i class="nav-icon bi bi-film"></i>
+                    <p>Movie DB updates</p>
+                </a>
+            </li>
+
+
             </ul>
             <!--end::Sidebar Menu-->
           </nav>

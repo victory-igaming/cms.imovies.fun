@@ -131,18 +131,48 @@ class AdvertisementController extends Controller
     }
 
 
-    public function reports()
-    {
-        $advertisements = Advertisement::orderBy('display_order', 'asc')->paginate(10);
-        
-        // Data for the Chart
-        $chartData = Advertisement::select('title', 'addplaycount')
-                        ->orderBy('addplaycount', 'desc')
-                        ->limit(5)
-                        ->get();
+  public function reports(Request $request)
+{
+    $selectedDate = $request->get('date', now()->toDateString());
 
-        return view('pages.reports.advertisement', compact('advertisements', 'chartData'));
-    }
+    $advertisements = Advertisement::withCount([
+            'adStats as total_plays'
+        ])
+        ->orderByDesc('total_plays')
+        ->paginate(10);
+
+    $chartData = Advertisement::withCount([
+            'adStats as total_plays'
+        ])
+        ->orderByDesc('total_plays')
+        ->limit(5)
+        ->get();
+
+    $availableDates = AdStat::selectRaw('DATE(created_at) as date')
+        ->groupBy('date')
+        ->orderByDesc('date')
+        ->pluck('date');
+
+    $dailyChartData = AdStat::join(
+            'advertisements',
+            'ad_stats.advertisement_id',
+            '=',
+            'advertisements.id'
+        )
+        ->selectRaw('advertisements.title, COUNT(ad_stats.id) as total_plays')
+        ->whereDate('ad_stats.created_at', $selectedDate)
+        ->groupBy('advertisements.id', 'advertisements.title')
+        ->orderByDesc('total_plays')
+        ->get();
+
+    return view('pages.reports.advertisement', compact(
+        'advertisements',
+        'chartData',
+        'availableDates',
+        'dailyChartData',
+        'selectedDate'
+    ));
+}
 
 
     public function getMonthlyReportOlds() {
@@ -175,13 +205,30 @@ class AdvertisementController extends Controller
         });
 
         // 3. New: Movie-wise Advertisement performance
-        $movieReport = AdStat::with(['movie', 'advertisement'])
-            ->select('movie_id', 'advertisement_id', 
-                    \DB::raw('count(*) as total_plays'), 
-                    \DB::raw('sum(duration_watched) as total_seconds'))
-            ->groupBy('movie_id', 'advertisement_id')
-            ->orderBy('total_plays', 'desc')
-            ->get();
+        // $movieReport = AdStat::with(['movie', 'advertisement'])
+        //     ->select('movie_id', 'advertisement_id', 
+        //             \DB::raw('count(*) as total_plays'), 
+        //             \DB::raw('sum(duration_watched) as total_seconds'))
+        //     ->groupBy('movie_id', 'advertisement_id')
+        //     ->orderBy('total_plays', 'desc')
+        //     ->get();
+
+
+        // 3. Updated: Movie-wise Advertisement performance linking tmdb_id explicitly
+      $movieReport = AdStat::leftJoin('movies', 'ad_stats.tmdb_id', '=', 'movies.tmdb_id')
+    ->with('advertisement')
+    ->select(
+        'ad_stats.tmdb_id',
+        'ad_stats.advertisement_id',
+        'movies.title as movie_title', // Will be null if movie doesn't exist in DB yet
+        \DB::raw('COUNT(ad_stats.id) as total_plays'), 
+        \DB::raw('SUM(ad_stats.duration_watched) as total_seconds')
+    )
+    ->whereMonth('ad_stats.played_at', now()->month)
+    ->whereYear('ad_stats.played_at', now()->year)
+    ->groupBy('ad_stats.tmdb_id', 'ad_stats.advertisement_id', 'movies.title')
+    ->orderBy('total_plays', 'desc')
+    ->get();
 
         return view('pages.reports.ads', compact('report', 'chartData', 'movieReport'));
     }

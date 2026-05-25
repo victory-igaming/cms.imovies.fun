@@ -21,4 +21,9 @@ class Advertisement extends Model
     ];
 
      /* protected $fillable = ['title', 'videoUrl', 'duration', 'status'];*/
+
+   public function adStats()
+{
+    return $this->hasMany(AdStat::class, 'advertisement_id');
+}
 }
